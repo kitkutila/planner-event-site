@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Смета</title>
+<link rel="preconnect" href="https://tnqforeahuidxgbuexfs.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="modulepreload" href="https://tnqforeahuidxgbuexfs.supabase.co/functions/v1/web/app.js">
+<link rel="stylesheet" href="https://tnqforeahuidxgbuexfs.supabase.co/functions/v1/web/app.css">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>body{margin:0;background:var(--tg-theme-secondary-bg-color,#f2f3f7);color:var(--tg-theme-text-color,#14110f);font:16px/1.45 system-ui,-apple-system,sans-serif}</style>
+</head><body>
+<main class="wrap" id="app"><div class="empty" style="padding:40px;text-align:center">Загрузка…</div></main>
+<div id="ov"></div><div id="toast" role="status"></div>
+<script>
+// Всё нужное для старта начинает грузиться сразу, одновременно с кодом приложения
+(function () {
+  var U = "https://tnqforeahuidxgbuexfs.supabase.co", K = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRucWZvcmVhaHVpZHhnYnVleGZzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMTM5OTcsImV4cCI6MjExMTc4OTk5N30.B6_rfI1mcmZKYI6Li3a7aAwg-ovIT8SK7qxK7NiYGnQ";
+  var d = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData;
+  window.__AUTH = d ? fetch(U + "/functions/v1/auth", { method: "POST",
+    headers: { "Content-Type": "application/json", apikey: K, Authorization: "Bearer " + K },
+    body: JSON.stringify({ initData: d }) }) : null;
+  window.__SBP = new Promise(function (ok) { var s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js";
+    s.onload = function () { ok(window.supabase || null); }; s.onerror = function () { ok(null); }; document.head.appendChild(s); });
+})();
+</script>
+<!-- код приложения загружается из Supabase: обновления не требуют перезаливки сайта -->
+<script type="module">
+import("https://tnqforeahuidxgbuexfs.supabase.co/functions/v1/web/app.js").catch(function (e) { document.getElementById("app").innerHTML = '<div class="empty" style="padding:40px;text-align:center">Не удалось загрузить приложение. Проверьте интернет и откройте заново.</div>'; console.error(e); });
+</script>
+</body></html>

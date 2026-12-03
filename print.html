@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Карточки для печати</title>
+<style>
+body{margin:0;font:14px/1.4 system-ui,-apple-system,sans-serif;color:#111;background:#fff}
+.bar{position:sticky;top:0;background:#fff;padding:12px 16px;border-bottom:1px solid #ddd;display:flex;gap:12px;align-items:center;flex-wrap:wrap;z-index:2}
+.bar button{min-height:40px;padding:0 16px;border-radius:10px;border:0;background:#1d2bd8;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52mm,1fr));gap:4mm;padding:8mm}
+.c{border:1px dashed #bbb;border-radius:3mm;padding:3mm;text-align:center;break-inside:avoid}
+.c svg{width:36mm;height:36mm;display:block;margin:0 auto}
+.n{font-weight:700;font-size:16px}.k{font-size:10px;color:#666;letter-spacing:.05em}
+@media print{.bar{display:none}.grid{grid-template-columns:repeat(3,1fr);padding:0}@page{size:A4;margin:10mm}}
+</style></head><body>
+<div class="bar"><b id="t">Загрузка…</b><label><input type="checkbox" id="oa"> только неактивные</label><button onclick="print()">Печать / PDF</button></div>
+<div class="grid" id="g"></div>
+<script type="module">
+import QRCode from "https://esm.sh/qrcode@1.5.4";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const t = location.hash.slice(1), g = document.getElementById("g"), title = document.getElementById("t");
+const r = await fetch(`${SUPABASE_URL}/functions/v1/print?t=${encodeURIComponent(t)}`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY } });
+const d = await r.json();
+if (!r.ok) title.textContent = d.error || "Ссылка не работает";
+else {
+  title.textContent = `${d.project} · пачка «${d.batch}» · ${d.cards.length} шт`;
+  const svgs = await Promise.all(d.cards.map((c) => QRCode.toString("C:" + c.code, { type: "svg", margin: 0, errorCorrectionLevel: "M" })));
+  const draw = () => { const only = document.getElementById("oa").checked;
+    g.innerHTML = d.cards.map((c, i) => (only && c.active ? "" : `<div class="c">${svgs[i]}<div class="n">№${c.number}</div><div class="k">${esc(d.batch)} · ${esc(c.code)}</div></div>`)).join(""); };
+  document.getElementById("oa").onchange = draw; draw();
+}
+</script></body></html>

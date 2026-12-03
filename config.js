@@ -1,0 +1,3 @@
+export const SUPABASE_URL = "https://tnqforeahuidxgbuexfs.supabase.co";
+export const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRucWZvcmVhaHVpZHhnYnVleGZzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMTM5OTcsImV4cCI6MjExMTc4OTk5N30.B6_rfI1mcmZKYI6Li3a7aAwg-ovIT8SK7qxK7NiYGnQ";
+export const BOT_USERNAME = "planner_event_bot";

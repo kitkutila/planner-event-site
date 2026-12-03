@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Фри-дринки</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f3f7,#0d0e18);--card:light-dark(#fff,#181a28);--ink:light-dark(#14110f,#ecebf3);--mut:light-dark(#7c7c86,#9a9aae);--ok:#1f8a50}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:420px;margin:0 auto;padding:20px 14px}
+h1{font-size:26px;margin:0}.mut{color:var(--mut);font-size:14px}
+.card{background:var(--card);border-radius:16px;padding:14px 16px;margin-top:14px}
+.qr{background:#fff;border-radius:14px;padding:12px;width:min(300px,82vw);margin:0 auto}.qr svg{display:block;width:100%;height:auto}
+.it{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}.it:first-of-type{border-top:0}
+</style></head><body><main id="m"><p class="mut">Загрузка…</p></main>
+<script type="module">
+import QRCode from "https://esm.sh/qrcode@1.5.4";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
+const m = document.getElementById("m");
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const s = new URLSearchParams(location.search).get("s") || "";
+async function draw() {
+  try {
+    const r = await fetch(`${SUPABASE_URL}/functions/v1/pass?s=${encodeURIComponent(s)}`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY } });
+    const v = await r.json();
+    if (!r.ok) { m.innerHTML = `<p>${esc(v.error || "Ссылка не работает")}</p>`; return; }
+    const svg = await QRCode.toString(v.qr, { type: "svg", margin: 1 });
+    m.innerHTML = `<h1>${esc(v.name)}</h1><div class="mut">${esc(v.event || "")}</div>
+    <div class="card" style="text-align:center"><div class="qr">${svg}</div><p class="mut">Покажите бармену. Код меняется каждые 30 секунд.</p></div>
+    <div class="card"><b>Осталось</b>${v.left.map((x) => `<div class="it"><span>${esc(x.label)}</span><b style="color:${x.left ? "var(--ok)" : "var(--mut)"}">${x.left} из ${x.qty}</b></div>`).join("")}</div>`;
+  } catch { m.innerHTML = '<p class="mut">Нет связи — обновите страницу.</p>'; }
+}
+draw(); setInterval(draw, 15000);
+</script></body></html>
